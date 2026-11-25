@@ -7,6 +7,7 @@ import time
 from datetime import date
 
 from ..dominio.errores import ErrorDeDominio, ErrorNoEncontrado
+from ..dominio.fabrica import fabricar_actividad
 from ..dominio.modelos import DIAS, Actividad, Materia, validar_horas
 from .semilla import COLORES, datos_demo
 
@@ -73,17 +74,9 @@ class SesionDemo:
         with self.lock:
             if id and id not in self._a:
                 raise ErrorNoEncontrado("actividad")
-            try:
-                fecha = date.fromisoformat(str(datos.get("fecha_limite", "")))
-            except ValueError:
-                fecha = None
-            materia_id = datos.get("materia_id")
-            if materia_id is not None and materia_id not in self._m:
-                raise ErrorDeDominio("Selecciona una materia válida.")
             previa = self._a.get(id) if id else None
-            a = Actividad(id or self._id(), str(datos.get("nombre", "")),
-                          fecha, datos.get("horas_estimadas"),
-                          previa.completada if previa else False, materia_id)
+            a = fabricar_actividad(datos, id or self._id(), previa.completada if previa else False,
+                                   lambda m: m in self._m)
             self._a[a.id] = a
             return a
 

@@ -10,6 +10,7 @@ import time
 from datetime import date
 
 from ..dominio.errores import DatosNoDisponibles, ErrorDeDominio, ErrorNoEncontrado
+from ..dominio.fabrica import fabricar_actividad
 from ..dominio.modelos import DIAS, Actividad, Materia, validar_horas
 from .semilla import COLORES, datos_demo
 
@@ -22,6 +23,8 @@ def _traducir_fallos(f):
     def interior(*a, **k):
         try:
             return f(*a, **k)
+        except sqlite3.InterfaceError:
+            raise                      # parámetro mal tipado = defecto del código o de la entrada, no caída de la base
         except sqlite3.Error as e:
             log.error("fallo de la base de datos: %s", type(e).__name__)
             raise DatosNoDisponibles("No se pudieron cargar los datos.") from e
@@ -213,16 +216,9 @@ class SesionSQLite:
         with self._tx() as c:
             if id and not self._existe("actividad", id):
                 raise ErrorNoEncontrado("actividad")
-            try:
-                fecha = date.fromisoformat(str(datos.get("fecha_limite", "")))
-            except ValueError:
-                fecha = None
-            mid = datos.get("materia_id")
-            if mid is not None and not self._existe("materia", mid):
-                raise ErrorDeDominio("Selecciona una materia válida.")
             previa = c.execute("SELECT completada FROM actividad WHERE id=?", (id,)).fetchone() if id else None
-            a = Actividad(id or 0, str(datos.get("nombre", "")), fecha, datos.get("horas_estimadas"),
-                          bool(previa["completada"]) if previa else False, mid)     # valida RN-01 en el dominio
+            a = fabricar_actividad(datos, id or 0, bool(previa["completada"]) if previa else False,
+                                   lambda m: bool(self._existe("materia", m)))
             if id:
                 c.execute("UPDATE actividad SET materia_id=?, nombre=?, fecha_limite=?, horas_estimadas=? WHERE id=?",
                           (a.materia_id, a.nombre.strip(), a.fecha_limite.isoformat(), a.horas_estimadas, id))

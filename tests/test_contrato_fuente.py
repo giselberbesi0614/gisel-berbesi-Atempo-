@@ -78,6 +78,12 @@ class ContratoFuenteDeDatos:
                 f()
         self.assertEqual(antes, (self.s.actividades(), self.s.materias(), self.s.disponibilidad()))
 
+    def test_materia_id_con_tipo_invalido_es_error_de_negocio_en_ambas_variantes(self):
+        """Regresión de la guía 9: antes memoria daba 500 con [1], SQLite daba 503 con [1] y aceptaba '2' y True."""
+        for raro in ("abc", "2", [1], {"a": 1}, 1.5, True, False):
+            with self.assertRaises(ErrorDeDominio, msg=repr(raro)):
+                self.nueva(materia_id=raro)
+
     def test_disponibilidad_todo_o_nada(self):
         base = self.s.disponibilidad()
         con_error = {d: 1 for d in DIAS}
