@@ -73,6 +73,10 @@ class Repositorio:
         with self.lock:
             return self.con.execute("PRAGMA user_version").fetchone()[0]
 
+    def info(self) -> dict:
+        """Datos de persistencia para /salud (sin rutas ni contenido)."""
+        return {"persistencia": "sqlite", "esquema": self.version()}
+
     def purgar(self):
         with self.lock:
             self.con.execute("DELETE FROM sesion WHERE ultimo_uso < ?", (time.time() - self.ttl,))

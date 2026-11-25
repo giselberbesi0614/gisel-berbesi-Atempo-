@@ -5,8 +5,7 @@ import os
 
 from flask import Blueprint, Flask, current_app, g, jsonify, make_response, render_template, request
 
-from ..datos.sesiones import GestorDeSesiones
-from ..datos.sqlite import Repositorio
+from ..composicion import construir_gestor
 from ..dominio.errores import ErrorDeDominio, ErrorNoEncontrado
 from ..servicios.dashboard import Dashboard
 
@@ -133,8 +132,7 @@ def crear_app(gestor=None) -> Flask:
     """Con ATEMPO_DB=ruta.db los datos de cada sesión se guardan en SQLite; sin ella viven en memoria."""
     app = Flask(__name__)
     if gestor is None:
-        ruta = os.environ.get("ATEMPO_DB")
-        gestor = Repositorio(ruta) if ruta else GestorDeSesiones()
+        gestor = construir_gestor()
     app.config["GESTOR"] = gestor
     app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
     if os.environ.get("ATEMPO_PROXY") == "1":     # detrás de un proxy TLS (Render, etc.): confiar en X-Forwarded-Proto
@@ -152,11 +150,7 @@ def crear_app(gestor=None) -> Flask:
     def salud():
         """Comprobación de salud: versión, tipo de persistencia y esquema. No expone rutas ni datos."""
         from .. import __version__
-        g = app.config["GESTOR"]
-        persistente = isinstance(g, Repositorio)
-        return {"estado": "ok", "version": __version__,
-                "persistencia": "sqlite" if persistente else "memoria",
-                "esquema": g.version() if persistente else None}
+        return {"estado": "ok", "version": __version__, **app.config["GESTOR"].info()}
 
     @app.after_request
     def cabeceras(r):

@@ -138,6 +138,10 @@ class GestorDeSesiones:
         self._s: dict[str, SesionDemo] = {}
         self._lock = threading.Lock()
 
+    def info(self) -> dict:
+        """Datos de persistencia para /salud (sin rutas ni contenido)."""
+        return {"persistencia": "memoria", "esquema": None}
+
     def _purgar(self, ahora):
         for k in [k for k, v in self._s.items() if ahora - v.ultimo_uso > self.ttl]:
             del self._s[k]
