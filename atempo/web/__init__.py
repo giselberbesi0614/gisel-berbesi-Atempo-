@@ -6,7 +6,8 @@ import os
 from flask import Blueprint, Flask, current_app, g, jsonify, make_response, render_template, request
 
 from ..composicion import construir_gestor
-from ..dominio.errores import ErrorDeDominio, ErrorNoEncontrado
+from ..dominio.errores import DatosNoDisponibles, ErrorDeDominio, ErrorNoEncontrado
+from ..servicios.actividades import registrar_actividad
 from ..servicios.dashboard import Dashboard
 
 api = Blueprint("api", __name__, url_prefix="/api/v1")
@@ -89,7 +90,7 @@ def borrar_materia(id):
 @api.post("/actividades")
 def crear_actividad():
     s = _sesion()[1]
-    s.guardar_actividad(_json())
+    registrar_actividad(s, _json())
     return _resp(_estado(s), 201)
 
 
@@ -141,6 +142,12 @@ def crear_app(gestor=None) -> Flask:
     from .telemetria import instalar
     instalar(app)
     app.register_blueprint(api)
+
+    @app.errorhandler(DatosNoDisponibles)
+    def _datos_no_disponibles(e):
+        """Fallo técnico de la fuente de datos: 503 con código estable y sin detalles internos (DDS sección 13)."""
+        return jsonify({"error": "No se pudieron cargar tus datos. Intenta de nuevo.",
+                        "codigo": "DATOS_NO_DISPONIBLES"}), 503
 
     @app.get("/")
     def inicio():

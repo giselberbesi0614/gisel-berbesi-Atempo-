@@ -57,7 +57,8 @@ def capa(modulo):
 
 def violaciones():
     return sorted((o, d) for o, d in importaciones()
-                  if capa(o) in PERMITIDAS and capa(d) not in PERMITIDAS[capa(o)] and (o, d) not in EXCEPCIONES_CONOCIDAS)
+                  if capa(o) in PERMITIDAS and capa(d) not in PERMITIDAS[capa(o)]
+                  and (o, d) not in EXCEPCIONES_CONOCIDAS)
 
 
 class TestCapas(unittest.TestCase):

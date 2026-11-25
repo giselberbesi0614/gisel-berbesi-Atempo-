@@ -58,6 +58,7 @@ paths:
       responses:
         '201': {description: Actividad creada, content: {application/json: {schema: {$ref: '#/components/schemas/Estado'}}}}
         '400': {$ref: '#/components/responses/ErrorValidacion'}
+        '503': {$ref: '#/components/responses/DatosNoDisponibles'}
   /api/v1/actividades/{id}:
     parameters: [{$ref: '#/components/parameters/Id'}]
     put:
@@ -135,6 +136,9 @@ components:
     ErrorValidacion:
       description: Datos inválidos
       content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+    DatosNoDisponibles:
+      description: La fuente de datos no respondió (fallo técnico, no de negocio); el cliente puede reintentar
+      content: {application/json: {schema: {$ref: '#/components/schemas/ErrorTecnico'}}}
     NoEncontrado:
       description: El recurso no existe
       content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
@@ -143,6 +147,12 @@ components:
       type: object
       required: [error]
       properties: {error: {type: string, example: El nombre de la materia es obligatorio}}
+    ErrorTecnico:
+      type: object
+      required: [error, codigo]
+      properties:
+        error: {type: string, example: No se pudieron cargar tus datos. Intenta de nuevo.}
+        codigo: {type: string, enum: [DATOS_NO_DISPONIBLES]}
     MateriaEntrada:
       type: object
       required: [nombre]
