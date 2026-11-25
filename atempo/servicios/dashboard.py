@@ -3,10 +3,10 @@ from __future__ import annotations
 
 from datetime import date
 
-from ..datos.fuente import FuenteDeDatos
 from ..dominio.calculadora import CalculadoraDeCarga, porcentaje_para_mostrar
 from ..dominio.modelos import Nivel
 from ..dominio.priorizador import recomendar
+from ..dominio.puertos import FuenteDeDatos
 from ..dominio.semana import fin_de_semana, inicio_de_semana
 
 

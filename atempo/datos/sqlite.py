@@ -11,7 +11,7 @@ from datetime import date
 
 from ..dominio.errores import DatosNoDisponibles, ErrorDeDominio, ErrorNoEncontrado
 from ..dominio.modelos import DIAS, Actividad, Materia, validar_horas
-from .sesiones import COLORES, datos_demo
+from .semilla import COLORES, datos_demo
 
 log = logging.getLogger("atempo.datos")
 

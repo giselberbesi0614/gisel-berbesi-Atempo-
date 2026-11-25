@@ -6,7 +6,6 @@ import logging
 import os
 import tempfile
 import unittest
-from datetime import date
 
 from atempo.datos.sesiones import GestorDeSesiones
 from atempo.datos.sqlite import Repositorio

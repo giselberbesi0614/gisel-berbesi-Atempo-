@@ -15,9 +15,7 @@ PERMITIDAS = {
     "composicion": {"dominio", "datos", "composicion"},
     "web": {"dominio", "servicios", "composicion", "web", "atempo"},
 }
-EXCEPCIONES_CONOCIDAS = {
-    ("atempo.servicios.dashboard", "atempo.datos.fuente"),     # el contrato FuenteDeDatos vive en datos (guía 7)
-}
+EXCEPCIONES_CONOCIDAS = set()      # deuda cerrada en la guía 7: el contrato FuenteDeDatos ahora vive en el dominio
 
 
 def _modulos():
