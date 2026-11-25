@@ -1,0 +1,12 @@
+
+First list contains 2 additional elements.
+First extra element 0:
+('atempo.web', 'atempo.datos.sesiones')
+
+- [('atempo.web', 'atempo.datos.sesiones'), ('atempo.web', 'atempo.datos.sqlite')]
++ []
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.021s
+
+FAILED (failures=1)

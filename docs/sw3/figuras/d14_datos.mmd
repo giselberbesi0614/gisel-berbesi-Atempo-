@@ -1,0 +1,9 @@
+erDiagram
+  sesion ||--o{ materia : tiene
+  sesion ||--o{ actividad : tiene
+  sesion ||--o{ disponibilidad : tiene
+  materia ||--o{ actividad : agrupa
+  sesion { text id PK  real ultimo_uso }
+  materia { int id PK  text sesion_id FK  text nombre  text docente  text color }
+  actividad { int id PK  text sesion_id FK  int materia_id FK  text nombre  text fecha_limite  real horas_estimadas "mayor que 0"  int completada "0 o 1" }
+  disponibilidad { text sesion_id PK  text dia PK  real horas "de 0 a 24" }

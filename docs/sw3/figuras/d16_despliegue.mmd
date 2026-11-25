@@ -1,0 +1,10 @@
+flowchart TB
+  DEV["Desarrolladora<br/>(equipo local / Codespaces)"] -->|"git push, PR"| GH["GitHub: repositorio + Actions<br/>(IaaS/SaaS gestionado por GitHub)"]
+  GH -->|"commit en main: Auto-Deploy"| RN
+  subgraph RN["Render (PaaS, plan gratuito)"]
+    IMG["Construcción desde Dockerfile"] --> RUN["Contenedor: gunicorn + Flask + SQLite efímero"]
+    TLS["TLS y proxy gestionados"] --> RUN
+  end
+  U["Usuario con navegador"] -->|HTTPS| TLS
+  RUN -->|"GET /salud"| MON["Monitor externo (pendiente de configurar)"]
+  BK["scripts/respaldar.py (manual)"] -.-> RUN

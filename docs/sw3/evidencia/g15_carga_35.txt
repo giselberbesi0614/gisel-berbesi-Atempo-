@@ -1,0 +1,1 @@
+{"sesiones": 35, "duracion_s": 20.2, "peticiones": 7032, "errores": 0, "p50_ms": 86.8, "p95_ms": 177.1, "max_ms": 334.5, "rps": 348.4}

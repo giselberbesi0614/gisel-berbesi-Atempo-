@@ -1,0 +1,8 @@
+stateDiagram-v2
+  [*] --> Pendiente: T-01 registro válido (RN-01)
+  Pendiente --> Completada: T-02 marcar_completada()
+  Completada --> Pendiente: T-03 reabrir()
+  Pendiente --> Pendiente: T-04 editar con datos válidos
+  Completada --> Completada: T-09 repetir completar (idempotente)
+  Pendiente --> [*]: eliminar
+  Completada --> [*]: eliminar
