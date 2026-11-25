@@ -13,6 +13,8 @@ def registrar(almacen, datos):
         raise ActividadIncompleta("Falta el campo: horas estimadas.")
     if isinstance(horas, bool) or not isinstance(horas, (int, float)) or horas <= 0:
         raise HorasInvalidas("Las horas estimadas deben ser mayores que 0.")
+    if horas > 24:
+        raise HorasInvalidas("Las horas estimadas no pueden superar 24.")
     try:
         fecha = date.fromisoformat(str(datos.get("fecha_limite", "")))
     except ValueError:
@@ -39,6 +41,8 @@ def editar(almacen, id, datos):
         raise ActividadIncompleta("Falta el campo: horas estimadas.")
     if isinstance(horas, bool) or not isinstance(horas, (int, float)) or horas <= 0:
         raise HorasInvalidas("Las horas estimadas deben ser mayores que 0.")
+    if horas > 24:
+        raise HorasInvalidas("Las horas estimadas no pueden superar 24.")
     try:
         fecha = date.fromisoformat(str(datos.get("fecha_limite", "")))
     except ValueError:
@@ -64,6 +68,8 @@ def importar_lote(almacen, lote):
             raise ActividadIncompleta("Falta el campo: horas estimadas.")
         if isinstance(horas, bool) or not isinstance(horas, (int, float)) or horas <= 0:
             raise HorasInvalidas("Las horas estimadas deben ser mayores que 0.")
+        if horas > 24:
+            raise HorasInvalidas("Las horas estimadas no pueden superar 24.")
         try:
             fecha = date.fromisoformat(str(datos.get("fecha_limite", "")))
         except ValueError:

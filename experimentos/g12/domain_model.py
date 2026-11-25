@@ -27,6 +27,8 @@ class ActividadDM:
         if isinstance(self.horas_estimadas, bool) or not isinstance(self.horas_estimadas, (int, float)) \
                 or self.horas_estimadas <= 0:
             raise HorasInvalidas("Las horas estimadas deben ser mayores que 0.")
+        if self.horas_estimadas > 24:
+            raise HorasInvalidas("Las horas estimadas no pueden superar 24.")
         object.__setattr__(self, "nombre", self.nombre.strip())
 
 

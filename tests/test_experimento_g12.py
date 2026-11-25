@@ -41,6 +41,16 @@ class _Casos:
             self.impl.editar(self.a, i, {**OK, "materia_id": 99})
         self.assertEqual([visible(f) for f in self.a.listar()], antes)
 
+    def test_cambio_de_regla_tope_de_24_horas_en_las_tres_operaciones(self):
+        """CR hipotético de la guía 12: 24 se acepta, 24,5 se rechaza en registrar, editar e importar."""
+        self.impl.registrar(self.a, {**OK, "horas_estimadas": 24})
+        for f in (lambda: self.impl.registrar(self.a, {**OK, "horas_estimadas": 24.5}),
+                  lambda: self.impl.editar(self.a, 1, {**OK, "horas_estimadas": 24.5}),
+                  lambda: self.impl.importar_lote(self.a, [{**OK, "horas_estimadas": 24.5}])):
+            with self.assertRaises(HorasInvalidas):
+                f()
+        self.assertEqual(len(self.a.listar()), 1)
+
     def test_lote_es_todo_o_nada(self):
         with self.assertRaises(ActividadIncompleta):
             self.impl.importar_lote(self.a, [OK, {**OK, "nombre": ""}])
