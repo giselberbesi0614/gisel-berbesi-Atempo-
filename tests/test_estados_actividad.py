@@ -82,3 +82,14 @@ class TestObjetosDeValor(unittest.TestCase):
 
     def test_dos_actividades_distintas_con_los_mismos_datos_no_son_la_misma_entidad(self):
         self.assertNotEqual(actividad(id=1), actividad(id=2))
+
+    def test_hallazgo_la_igualdad_de_actividad_compara_todos_los_campos_no_solo_el_id(self):
+        """Hallazgo de la guía 8: una entidad se identifica por su id, pero el dataclass compara todos los campos.
+
+        Dos estados de la misma actividad son «distintos» para ==. Quien necesite identidad debe comparar por .id.
+        Se documenta con una prueba; no se cambió el comportamiento para no alterar el producto.
+        """
+        a = actividad(id=5)
+        b = a.marcar_completada()
+        self.assertEqual(a.id, b.id)
+        self.assertNotEqual(a, b)
