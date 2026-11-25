@@ -5,9 +5,11 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Iterable
 
+from .especificaciones import ContextoDeUrgencia, NivelEs, VenceEnAlMas
 from .modelos import Actividad, Nivel
 
 DIAS_URGENTE = 3
+ES_URGENTE = NivelEs(Nivel.ALTA) & VenceEnAlMas(DIAS_URGENTE)      # RN-05: carga Alta y vence en <= 3 días
 
 
 @dataclass(frozen=True)
@@ -24,5 +26,5 @@ def recomendar(actividades: Iterable[Actividad], hoy: date,
     res = []
     for a in pend:
         dias = (a.fecha_limite - hoy).days
-        res.append(Recomendacion(a, dias, nivel is Nivel.ALTA and dias <= DIAS_URGENTE))
+        res.append(Recomendacion(a, dias, ES_URGENTE.es_satisfecha_por(ContextoDeUrgencia(nivel, dias))))
     return res
