@@ -23,7 +23,7 @@ class Dashboard:
             return "Registra tus horas disponibles para calcular tu carga"
         if r.horas_pendientes == 0:
             return "Aún no tienes actividades pendientes"       # corrige BUG-002
-        return f"Carga {r.nivel.value} ({porcentaje_para_mostrar(r.nivel, r.porcentaje)}%)"
+        return f"Carga {r.nivel.value} ({porcentaje_para_mostrar(r.nivel, r.porcentaje, self.calc.politica)}%)"
 
     def resumen(self) -> dict:
         acts = self.fuente.actividades()
@@ -46,7 +46,7 @@ class Dashboard:
         nivel = r.nivel
         return {
             "nivel": nivel.value if nivel else None,
-            "porcentaje": porcentaje_para_mostrar(nivel, r.porcentaje) if nivel else None,
+            "porcentaje": porcentaje_para_mostrar(nivel, r.porcentaje, self.calc.politica) if nivel else None,
             "horas_pendientes": r.horas_pendientes,
             "horas_disponibles": r.horas_disponibles,
             "mensaje": self.mostrar(),
