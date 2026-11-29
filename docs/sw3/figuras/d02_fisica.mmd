@@ -3,7 +3,7 @@ flowchart LR
     BR["Navegador<br/>HTML, CSS, JS"]
   end
   subgraph ren["Nodo: Render (plan gratuito, PaaS)"]
-    EDGE["Proxy TLS de Render<br/>(Cloudflare en la cabecera server)"]
+    EDGE["Proxy TLS de Render"]
     subgraph ctr["Contenedor Docker (imagen python:3.12-slim)"]
       GU["gunicorn<br/>1 worker, 8 hilos"]
       AP["Flask: wsgi:app"]
