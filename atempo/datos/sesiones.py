@@ -4,31 +4,12 @@ from __future__ import annotations
 import secrets
 import threading
 import time
-from datetime import date, timedelta
+from datetime import date
 
 from ..dominio.errores import ErrorDeDominio, ErrorNoEncontrado
+from ..dominio.fabrica import fabricar_actividad
 from ..dominio.modelos import DIAS, Actividad, Materia, validar_horas
-
-COLORES = ("#6C5CE7", "#00A6A6", "#F08A5D", "#E85D75", "#3B82F6", "#8B5CF6")
-
-
-def datos_demo(hoy: date):
-    materias = [
-        Materia(1, "Diseño de Interfaces", "Docente demo A", COLORES[0]),
-        Materia(2, "Programación Web", "Docente demo B", COLORES[1]),
-        Materia(3, "Matemáticas", "Docente demo C", COLORES[2]),
-        Materia(4, "Investigación", "Docente demo D", COLORES[3]),
-    ]
-    d = lambda n: hoy + timedelta(days=n)  # noqa: E731
-    actividades = [
-        Actividad(1, "Prototipo de aplicación", d(1), 4, False, 1),
-        Actividad(2, "Ejercicios de derivadas", d(2), 2, False, 3),
-        Actividad(3, "Entrega API REST", d(4), 5, False, 2),
-        Actividad(4, "Lectura y mapa conceptual", d(6), 3, False, 4),
-        Actividad(5, "Wireframes iniciales", d(-2), 2, True, 1),
-    ]
-    disp = dict(zip(DIAS, (4, 3, 4, 2, 3, 2, 1)))
-    return materias, actividades, disp
+from .semilla import COLORES, datos_demo
 
 
 class SesionDemo:
@@ -93,17 +74,9 @@ class SesionDemo:
         with self.lock:
             if id and id not in self._a:
                 raise ErrorNoEncontrado("actividad")
-            try:
-                fecha = date.fromisoformat(str(datos.get("fecha_limite", "")))
-            except ValueError:
-                fecha = None
-            materia_id = datos.get("materia_id")
-            if materia_id is not None and materia_id not in self._m:
-                raise ErrorDeDominio("Selecciona una materia válida.")
             previa = self._a.get(id) if id else None
-            a = Actividad(id or self._id(), str(datos.get("nombre", "")),
-                          fecha, datos.get("horas_estimadas"),
-                          previa.completada if previa else False, materia_id)
+            a = fabricar_actividad(datos, id or self._id(), previa.completada if previa else False,
+                                   lambda m: m in self._m)
             self._a[a.id] = a
             return a
 
@@ -137,6 +110,10 @@ class GestorDeSesiones:
         self.maximo, self.ttl = maximo, ttl
         self._s: dict[str, SesionDemo] = {}
         self._lock = threading.Lock()
+
+    def info(self) -> dict:
+        """Datos de persistencia para /salud (sin rutas ni contenido)."""
+        return {"persistencia": "memoria", "esquema": None}
 
     def _purgar(self, ahora):
         for k in [k for k, v in self._s.items() if ahora - v.ultimo_uso > self.ttl]:

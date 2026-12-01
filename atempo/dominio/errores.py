@@ -18,3 +18,10 @@ class ErrorNoEncontrado(ErrorDeDominio):
 
     def __init__(self, recurso: str):
         super().__init__(f"La {recurso} no existe.")
+
+
+class DatosNoDisponibles(Exception):
+    """Fallo técnico de la fuente de datos (no es una regla de negocio; la API responde 503).
+
+    Deliberadamente NO hereda de ErrorDeDominio: un error técnico no debe confundirse con un rechazo de negocio.
+    """

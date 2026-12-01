@@ -1,0 +1,37 @@
+== módulo -> módulo
+atempo.composicion -> atempo.datos.sesiones
+atempo.composicion -> atempo.datos.sqlite
+atempo.datos.semilla -> atempo.dominio.modelos
+atempo.datos.sesiones -> atempo.datos.semilla
+atempo.datos.sesiones -> atempo.dominio.errores
+atempo.datos.sesiones -> atempo.dominio.modelos
+atempo.datos.sqlite -> atempo.datos.semilla
+atempo.datos.sqlite -> atempo.dominio.errores
+atempo.datos.sqlite -> atempo.dominio.modelos
+atempo.dominio.calculadora -> atempo.dominio.modelos
+atempo.dominio.calculadora -> atempo.dominio.politicas
+atempo.dominio.modelos -> atempo.dominio.errores
+atempo.dominio.politicas -> atempo.dominio.modelos
+atempo.dominio.priorizador -> atempo.dominio.modelos
+atempo.dominio.puertos -> atempo.dominio.modelos
+atempo.servicios.actividades -> atempo.dominio.modelos
+atempo.servicios.dashboard -> atempo.dominio.calculadora
+atempo.servicios.dashboard -> atempo.dominio.modelos
+atempo.servicios.dashboard -> atempo.dominio.priorizador
+atempo.servicios.dashboard -> atempo.dominio.puertos
+atempo.servicios.dashboard -> atempo.dominio.semana
+atempo.web -> atempo
+atempo.web -> atempo.composicion
+atempo.web -> atempo.dominio.errores
+atempo.web -> atempo.servicios.actividades
+atempo.web -> atempo.servicios.dashboard
+atempo.web -> atempo.web.telemetria
+== capa -> capa
+composicion -> datos
+datos -> dominio
+servicios -> dominio
+web -> atempo
+web -> composicion
+web -> dominio
+web -> servicios
+== ciclos: ninguno

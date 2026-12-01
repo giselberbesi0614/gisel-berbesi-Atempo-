@@ -1,0 +1,4 @@
+1) base disponible  GET /api/v1/estado -> 200
+2) base caída       GET /api/v1/estado -> HTTP 503 | content-type: application/json | cuerpo: '{"codigo":"DATOS_NO_DISPONIBLES","error":"No se pudieron cargar tus da'
+2) base caída       POST /api/v1/actividades -> HTTP 503 | content-type: application/json | cuerpo: '{"codigo":"DATOS_NO_DISPONIBLES","error":"No se pudieron cargar tus da'
+2) base caída       GET /salud -> HTTP 503 | content-type: application/json | cuerpo: '{"codigo":"DATOS_NO_DISPONIBLES","error":"No se pudieron cargar tus da'

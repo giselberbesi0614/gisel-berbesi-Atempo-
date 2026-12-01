@@ -1,0 +1,28 @@
+sequenceDiagram
+  participant UI as atempo.js
+  participant R as Ruta POST /actividades
+  participant S as registrar_actividad
+  participant F as fabricar_actividad
+  participant D as SesionSQLite
+  participant DB as SQLite
+  UI->>R: JSON (nombre, fecha, horas, materia_id)
+  R->>S: registrar_actividad(sesion, datos)
+  S->>D: guardar_actividad(datos)
+  D->>F: fabricar_actividad(datos, ...)
+  alt regla de negocio violada
+    F-->>D: ErrorDeDominio
+    D-->>R: ErrorDeDominio (ROLLBACK, nada persistido)
+    R-->>UI: 400 {error}
+  else datos válidos
+    D->>DB: BEGIN IMMEDIATE, INSERT, COMMIT
+    alt la base no responde
+      DB-->>D: sqlite3.Error
+      D-->>R: DatosNoDisponibles
+      R-->>UI: 503 {codigo: DATOS_NO_DISPONIBLES}
+    else éxito
+      DB-->>D: id nuevo
+      D-->>S: Actividad
+      S-->>R: ActividadRegistrada (DTO)
+      R-->>UI: 201 estado completo
+    end
+  end

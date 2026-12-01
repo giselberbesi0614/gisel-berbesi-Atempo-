@@ -1,0 +1,14 @@
+<string>:1: DeprecationWarning: The '__version__' attribute is deprecated and will be removed in Flask 3.2. Use feature detection or 'importlib.metadata.version("flask")' instead.
+commit: 8a4b4b7 | Python 3.13.18 | Flask 3.1.3
+1) arranque -> /salud responde en 193 ms: {"esquema":1,"estado":"ok","persistencia":"sqlite","version":"0.2.0"}
+2) operación nominal: POST /actividades -> HTTP 201 en 27 ms
+   actividades de la sesión: 6
+Respaldo en /tmp/g16/respaldo.db: integrity_check = ok
+3) respaldo en 30 ms
+4) base dañada a propósito (200 bytes aleatorios)
+   arranque con base dañada -> HTTP 000
+sqlite3.DatabaseError: file is not a database
+5) restauración desde respaldo + arranque: /salud en 185 ms: {"esquema":1,"estado":"ok","persistencia":"sqlite","version":"0.2.0"}
+   sesión anterior conserva la actividad: True
+6) reversión de código a c54780a (v0.3.0 +1): /salud en 258 ms: {"esquema":1,"estado":"ok","persistencia":"sqlite","version":"0.2.0"}
+   la base (esquema v1) sigue siendo compatible: 6 actividades

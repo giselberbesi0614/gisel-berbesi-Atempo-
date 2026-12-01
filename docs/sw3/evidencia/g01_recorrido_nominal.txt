@@ -1,0 +1,14 @@
+# commit: c54780a
+$ curl http://127.0.0.1:8765/salud
+{"esquema":1,"estado":"ok","persistencia":"sqlite","version":"0.2.0"}
+ [HTTP 200]
+$ GET /api/v1/estado
+ carga: Carga Media (74%) | actividades: 5 | HTTP200]
+$ POST /api/v1/actividades (válida)
+ actividades: 6 | carga: Carga Alta (89%) | HTTP201]
+$ POST /api/v1/actividades (horas 0 -> rechazo)
+{"error":"Las horas estimadas deben ser mayores que 0."}
+ [HTTP 400]
+$ PUT /api/v1/disponibilidad (Lunes 30 -> rechazo)
+{"error":"Las horas deben estar entre 0 y 24."}
+ [HTTP 400]

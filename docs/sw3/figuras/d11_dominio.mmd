@@ -1,0 +1,10 @@
+flowchart TB
+  subgraph LIM["Límite de consistencia: una sesión (una transacción por operación)"]
+    M["Materia (id, nombre)"]
+    A["Actividad (id, nombre, fecha, horas, completada)"]
+    DI["Disponibilidad: 7 valores de 0 a 24 h"]
+  end
+  M -->|"1..*  (I1: no se elimina con actividades)"| A
+  CAL["CargaSemanal: derivada, no se guarda"] -.calcula desde.-> A
+  CAL -.calcula desde.-> DI
+  X["Quién cambia el estado: solo la sesión (guardar_*, cambiar_estado, eliminar_*)"] --> LIM

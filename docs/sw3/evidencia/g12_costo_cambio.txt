@@ -1,0 +1,8 @@
+ experimentos/g12/domain_model.py       | 2 ++
+ experimentos/g12/transaction_script.py | 6 ++++++
+ 2 files changed, 8 insertions(+)
+2	0	experimentos/g12/domain_model.py
+6	0	experimentos/g12/transaction_script.py
+10	0	tests/test_experimento_g12.py
+transaction_script: 85 líneas; regla horas>0 repetida 3 vez/veces; regla nueva (tope 24) escrita 3 vez/veces
+domain_model: 66 líneas; regla horas>0 repetida 1 vez/veces; regla nueva (tope 24) escrita 1 vez/veces

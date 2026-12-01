@@ -35,6 +35,7 @@ class Actividad:
     def __post_init__(self):
         if not self.nombre or not self.nombre.strip():
             raise ActividadIncompleta("Falta el campo: nombre de la actividad.")
+        object.__setattr__(self, "nombre", self.nombre.strip())     # se guarda y se devuelve sin espacios sobrantes
         if not self.materia_id:
             raise ActividadIncompleta("Falta el campo: materia.")
         if not isinstance(self.fecha_limite, date):

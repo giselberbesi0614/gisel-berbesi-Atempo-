@@ -1,15 +1,35 @@
 """Adaptador SQLite: mismo contrato que SesionDemo (FuenteDeDatos), con transacciones y esquema versionado."""
 from __future__ import annotations
 
+import functools
+import logging
 import secrets
 import sqlite3
 import threading
 import time
 from datetime import date
 
-from ..dominio.errores import ErrorDeDominio, ErrorNoEncontrado
+from ..dominio.errores import DatosNoDisponibles, ErrorDeDominio, ErrorNoEncontrado
+from ..dominio.fabrica import fabricar_actividad
 from ..dominio.modelos import DIAS, Actividad, Materia, validar_horas
-from .sesiones import COLORES, datos_demo
+from .semilla import COLORES, datos_demo
+
+log = logging.getLogger("atempo.datos")
+
+
+def _traducir_fallos(f):
+    """Convierte cualquier sqlite3.Error en DatosNoDisponibles (el detalle técnico queda solo en el registro)."""
+    @functools.wraps(f)
+    def interior(*a, **k):
+        try:
+            return f(*a, **k)
+        except sqlite3.InterfaceError:
+            raise                      # parámetro mal tipado = defecto del código o de la entrada, no caída de la base
+        except sqlite3.Error as e:
+            log.error("fallo de la base de datos: %s", type(e).__name__)
+            raise DatosNoDisponibles("No se pudieron cargar los datos.") from e
+    return interior
+
 
 VERSION_ESQUEMA = 1
 MIGRACIONES = {
@@ -69,14 +89,22 @@ class Repositorio:
                     self.con.execute("ROLLBACK")
                     raise
 
+    @_traducir_fallos
     def version(self) -> int:
         with self.lock:
             return self.con.execute("PRAGMA user_version").fetchone()[0]
 
+    @_traducir_fallos
+    def info(self) -> dict:
+        """Datos de persistencia para /salud (sin rutas ni contenido)."""
+        return {"persistencia": "sqlite", "esquema": self.version()}
+
+    @_traducir_fallos
     def purgar(self):
         with self.lock:
             self.con.execute("DELETE FROM sesion WHERE ultimo_uso < ?", (time.time() - self.ttl,))
 
+    @_traducir_fallos
     def obtener(self, sid: str | None) -> tuple[str, "SesionSQLite"]:
         with self.lock:
             self.purgar()
@@ -106,11 +134,13 @@ class SesionSQLite:
         return _Transaccion(self._c, self.lock)
 
     # --- lectura (FuenteDeDatos)
+    @_traducir_fallos
     def materias(self):
         with self.lock:
             f = self._c.execute("SELECT * FROM materia WHERE sesion_id=? ORDER BY id", (self.sid,)).fetchall()
         return [Materia(r["id"], r["nombre"], r["docente"], r["color"]) for r in f]
 
+    @_traducir_fallos
     def actividades(self):
         with self.lock:
             f = self._c.execute("SELECT * FROM actividad WHERE sesion_id=? ORDER BY id", (self.sid,)).fetchall()
@@ -121,6 +151,7 @@ class SesionSQLite:
         return Actividad(r["id"], r["nombre"], date.fromisoformat(r["fecha_limite"]),
                          r["horas_estimadas"], bool(r["completada"]), r["materia_id"])
 
+    @_traducir_fallos
     def disponibilidad(self):
         with self.lock:
             f = self._c.execute("SELECT dia, horas FROM disponibilidad WHERE sesion_id=?", (self.sid,)).fetchall()
@@ -131,6 +162,7 @@ class SesionSQLite:
         return float(sum(self.disponibilidad().values()))
 
     # --- escritura (cada método es una transacción)
+    @_traducir_fallos
     def reiniciar(self):
         m, a, disp = datos_demo(self.hoy)
         with self._tx() as c:
@@ -155,6 +187,7 @@ class SesionSQLite:
             raise ValueError(f"Tabla no permitida: {tabla}")
         return self._c.execute(f"SELECT 1 FROM {tabla} WHERE id=? AND sesion_id=?", (id, self.sid)).fetchone()
 
+    @_traducir_fallos
     def guardar_materia(self, datos: dict, id: int | None = None) -> Materia:
         with self._tx() as c:
             if id and not self._existe("materia", id):
@@ -169,6 +202,7 @@ class SesionSQLite:
                             (self.sid, m.nombre, m.docente, m.color))
             return Materia(cur.lastrowid, m.nombre, m.docente, m.color)
 
+    @_traducir_fallos
     def eliminar_materia(self, id: int):
         with self._tx() as c:
             if not self._existe("materia", id):
@@ -177,20 +211,14 @@ class SesionSQLite:
                 raise ErrorDeDominio("Elimina primero las actividades de esta materia.")
             c.execute("DELETE FROM materia WHERE id=?", (id,))
 
+    @_traducir_fallos
     def guardar_actividad(self, datos: dict, id: int | None = None) -> Actividad:
         with self._tx() as c:
             if id and not self._existe("actividad", id):
                 raise ErrorNoEncontrado("actividad")
-            try:
-                fecha = date.fromisoformat(str(datos.get("fecha_limite", "")))
-            except ValueError:
-                fecha = None
-            mid = datos.get("materia_id")
-            if mid is not None and not self._existe("materia", mid):
-                raise ErrorDeDominio("Selecciona una materia válida.")
             previa = c.execute("SELECT completada FROM actividad WHERE id=?", (id,)).fetchone() if id else None
-            a = Actividad(id or 0, str(datos.get("nombre", "")), fecha, datos.get("horas_estimadas"),
-                          bool(previa["completada"]) if previa else False, mid)     # valida RN-01 en el dominio
+            a = fabricar_actividad(datos, id or 0, bool(previa["completada"]) if previa else False,
+                                   lambda m: bool(self._existe("materia", m)))
             if id:
                 c.execute("UPDATE actividad SET materia_id=?, nombre=?, fecha_limite=?, horas_estimadas=? WHERE id=?",
                           (a.materia_id, a.nombre.strip(), a.fecha_limite.isoformat(), a.horas_estimadas, id))
@@ -200,6 +228,7 @@ class SesionSQLite:
                                                     a.fecha_limite.isoformat(), a.horas_estimadas))
             return Actividad(cur.lastrowid, a.nombre, a.fecha_limite, a.horas_estimadas, False, a.materia_id)
 
+    @_traducir_fallos
     def cambiar_estado(self, id: int, completada: bool) -> Actividad:
         with self._tx() as c:
             if not self._existe("actividad", id):
@@ -207,12 +236,14 @@ class SesionSQLite:
             c.execute("UPDATE actividad SET completada=? WHERE id=?", (int(bool(completada)), id))
             return self._act(c.execute("SELECT * FROM actividad WHERE id=?", (id,)).fetchone())
 
+    @_traducir_fallos
     def eliminar_actividad(self, id: int):
         with self._tx() as c:
             if not self._existe("actividad", id):
                 raise ErrorNoEncontrado("actividad")
             c.execute("DELETE FROM actividad WHERE id=?", (id,))
 
+    @_traducir_fallos
     def guardar_disponibilidad(self, datos: dict):
         # valida los 7 días antes de escribir (RN-02)
         nueva = {dia: validar_horas(datos.get(dia, 0)) for dia in DIAS}

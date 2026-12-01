@@ -1,0 +1,39 @@
+classDiagram
+  class Actividad {
+    <<entidad, inmutable>>
+    +id
+    +nombre
+    +fecha_limite
+    +horas_estimadas
+    +completada
+    +materia_id
+    +marcar_completada() Actividad
+    +reabrir() Actividad
+  }
+  class Materia {
+    <<entidad>>
+    +id
+    +nombre
+    +docente
+    +color
+  }
+  class ResultadoCarga {
+    <<objeto de valor>>
+    +nivel
+    +porcentaje
+    +horas_pendientes
+    +horas_disponibles
+  }
+  class Nivel {
+    <<enumeración>>
+    BAJA
+    MEDIA
+    ALTA
+  }
+  class CalculadoraDeCarga {
+    +calcular() ResultadoCarga
+  }
+  Materia "1" --> "*" Actividad : materia_id
+  CalculadoraDeCarga ..> Actividad : lee
+  CalculadoraDeCarga ..> ResultadoCarga : crea
+  ResultadoCarga --> Nivel

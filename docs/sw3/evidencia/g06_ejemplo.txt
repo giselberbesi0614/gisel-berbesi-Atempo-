@@ -1,0 +1,4 @@
+estado inicial: actividades = 5
+1) éxito              -> 201 | actividades = 6
+2) rechazo por regla  -> 400 {'error': 'Las horas estimadas deben ser mayores que 0.'} | actividades = 6
+3) base no disponible -> 503 {'codigo': 'DATOS_NO_DISPONIBLES', 'error': 'No se pudieron cargar tus datos. Intenta de nuevo.'}

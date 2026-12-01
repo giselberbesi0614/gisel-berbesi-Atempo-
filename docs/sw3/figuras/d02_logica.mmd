@@ -1,0 +1,36 @@
+flowchart TB
+  subgraph web["web (presentación)"]
+    RW["Rutas /api/v1 y /salud"]
+    UI["index.html + atempo.js"]
+  end
+  subgraph com["composicion"]
+    CG["construir_gestor()"]
+  end
+  subgraph srv["servicios (aplicación)"]
+    DB["Dashboard"]
+    RA["registrar_actividad()"]
+  end
+  subgraph dom["dominio"]
+    CC["CalculadoraDeCarga + PoliticaDeClasificacion"]
+    PR["priorizador + Especificaciones"]
+    FB["fabricar_actividad() · Actividad · Materia"]
+    PT["puerto FuenteDeDatos"]
+  end
+  subgraph dat["datos (infraestructura)"]
+    SD["SesionDemo / GestorDeSesiones"]
+    SQ["SesionSQLite / Repositorio"]
+  end
+  UI -->|fetch JSON| RW
+  RW --> DB
+  RW --> RA
+  RW -->|arranque| CG
+  CG --> SD
+  CG --> SQ
+  DB --> CC
+  DB --> PR
+  DB --> PT
+  RA --> FB
+  SD -.cumple.-> PT
+  SQ -.cumple.-> PT
+  SD --> FB
+  SQ --> FB

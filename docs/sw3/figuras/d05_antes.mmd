@@ -1,0 +1,7 @@
+flowchart TB
+  web --> servicios
+  web --> dominio
+  web ==>|"cruce indebido: importa datos y usa isinstance(Repositorio)"| datos
+  servicios --> dominio
+  servicios ==>|"cruce: el contrato FuenteDeDatos vive en datos"| datos
+  datos --> dominio

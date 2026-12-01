@@ -1,0 +1,28 @@
+classDiagram
+  class CalculadoraDeCarga {
+    +politica
+    +calcular(actividades, horas) ResultadoCarga
+  }
+  class PoliticaDeClasificacion {
+    <<Protocol>>
+    +umbral_media
+    +umbral_alta
+    +clasificar(porcentaje) Nivel
+  }
+  class PoliticaPorUmbrales {
+    +umbral_media = 50
+    +umbral_alta = 80
+    +clasificar(porcentaje) Nivel
+  }
+  class PoliticaBinaria {
+    <<variante de prueba>>
+    +clasificar(porcentaje) Nivel
+  }
+  class Dashboard {
+    +mostrar() str
+    +resumen() dict
+  }
+  Dashboard --> CalculadoraDeCarga : usa
+  CalculadoraDeCarga o--> PoliticaDeClasificacion : elige en el constructor
+  PoliticaDeClasificacion <|.. PoliticaPorUmbrales
+  PoliticaDeClasificacion <|.. PoliticaBinaria
