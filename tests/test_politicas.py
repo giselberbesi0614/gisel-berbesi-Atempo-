@@ -3,7 +3,7 @@ import unittest
 from datetime import date
 
 from atempo.dominio.calculadora import CalculadoraDeCarga, porcentaje_para_mostrar
-from atempo.dominio.modelos import Actividad, Nivel
+from atempo.dominio.modelos import DIAS, Actividad, Nivel
 from atempo.dominio.politicas import POLITICA_RN03, PoliticaPorUmbrales
 from atempo.servicios.dashboard import Dashboard
 from atempo.datos.sesiones import SesionDemo
@@ -52,8 +52,7 @@ class TestStrategy(unittest.TestCase):
         s = SesionDemo(hoy=date(2026, 11, 1))
         for x in list(s.actividades()):
             s.eliminar_actividad(x.id)
-        s.guardar_disponibilidad({d: 20 / 7 for d in ("Lunes", "Martes", "Miércoles", "Jueves", "Viernes",
-                                                       "Sábado", "Domingo")})
+        s.guardar_disponibilidad({d: 20 / 7 for d in DIAS})
         s.guardar_actividad({"nombre": "A", "fecha_limite": "2026-11-10", "horas_estimadas": 9, "materia_id": 1})
         self.assertEqual(Dashboard(s).mostrar(), "Carga Baja (45%)")
         self.assertEqual(Dashboard(s, CalculadoraDeCarga(PoliticaPorUmbrales(40, 70))).mostrar(), "Carga Media (45%)")
